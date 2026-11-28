@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>האם ליאם אמר את זה?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:radial-gradient(circle at top,#34245f,#111326 65%);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px}
+.wrap{width:min(100%,560px)}.top{text-align:center;margin-bottom:18px}.tag{display:inline-block;background:#ffffff18;border:1px solid #ffffff30;border-radius:30px;padding:7px 14px;font-size:13px;color:#d8d1ff}
+h1{font-size:clamp(30px,8vw,44px);margin:13px 0 6px}.sub{color:#c7c4dc;margin:0}
+.card{background:#ffffff12;border:1px solid #ffffff26;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0005;backdrop-filter:blur(12px)}
+.meta{display:flex;justify-content:space-between;color:#d8d3f0;font-size:14px;margin-bottom:14px}.bar{height:8px;background:#ffffff20;border-radius:20px;overflow:hidden;margin-bottom:25px}.fill{height:100%;width:0;background:linear-gradient(90deg,#a78bfa,#fb7185);transition:width .25s}
+.prompt{text-align:center;color:#c8c1eb;font-size:15px}.quote{font-size:clamp(23px,6vw,31px);font-weight:800;line-height:1.45;text-align:center;min-height:130px;display:flex;align-items:center;justify-content:center;margin:18px 0 26px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{border:0;border-radius:15px;padding:17px 10px;font-size:18px;font-weight:800;color:#fff;background:#7256d9;cursor:pointer;min-height:64px}.choice:nth-child(2){background:#e15b87}.choice:active{transform:scale(.98)}.choice:disabled{opacity:.75;cursor:default}
+.feedback{display:none;margin-top:18px;border-radius:14px;padding:14px;background:#ffffff16;line-height:1.5;text-align:center}.feedback strong{display:block;font-size:19px;margin-bottom:4px}.next{display:none;width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:#fff;color:#21183f;font-weight:800;font-size:17px;cursor:pointer}
+.result{text-align:center;display:none}.score{font-size:58px;font-weight:900;margin:14px 0}.restart{margin-top:15px;background:#fff;color:#21183f;border:0;border-radius:14px;padding:15px 25px;font-size:17px;font-weight:800;cursor:pointer}
+.small{color:#aaa5c9;font-size:12px;text-align:center;margin-top:15px}
+@media(max-width:380px){.card{padding:18px}.choice{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><span class="tag">🔥 מבחן החברים האולטימטיבי</span><h1>האם ליאם אמר את זה?</h1><p class="sub">ליאם או מפורסם? נראה אם תצליחו לזהות.</p></div>
+ <main class="card" id="game">
+  <div class="meta"><span id="count">שאלה 1 מתוך 30</span><span id="score">ניקוד: 0</span></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="prompt">מי אמר את המשפט הבא?</div>
+  <div class="quote" id="quote"></div>
+  <div class="choices"><button class="choice" id="a" onclick="answer(0)"></button><button class="choice" id="b" onclick="answer(1)"></button></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="next" id="next" onclick="nextQuestion()">לשאלה הבאה ←</button>
+  <div class="result" id="result"><h2>סיימת את החידון! 🎉</h2><div class="score" id="finalScore"></div><div id="message"></div><button class="restart" onclick="restart()">שחק שוב</button></div>
+ </main>
+ <div class="small">הציטוטים של המפורסמים מובאים בתרגום חופשי לעברית.</div>
+</div>
+<script>
+const questions = [
+{q:"מה רד אני עולה", correct:"ליאם", other:"גורדון רמזי", source:"משפט מקורי של ליאם"},
+{q:"הדמיון חשוב יותר מהידע.", correct:"אלברט איינשטיין", other:"ליאם", source:"ריאיון ל־The Saturday Evening Post, ‏1929"},
+{q:"אם נבוא יהיה אוכל טרי ואם לא נבוא יהיה אוכל", correct:"ליאם", other:"מיסטר ביסט", source:"משפט מקורי של ליאם"},
+{q:"דם, עמל, דמעות וזיעה.", correct:"וינסטון צ'רצ'יל", other:"ליאם", source:"נאום בבית הנבחרים הבריטי, 13 במאי 1940"},
+{q:"אני אוהב מיונז", correct:"ליאם", other:"סנופ דוג", source:"משפט מקורי של ליאם"},
+{q:"ממשלת העם, על ידי העם, למען העם.", correct:"אברהם לינקולן", other:"ליאם", source:"נאום גטיסברג, 1863"},
+{q:"אני הכי התחברתי לחזרזיר", correct:"ליאם", other:"דוויין ג'ונסון", source:"משפט מקורי של ליאם"},
+{q:"חושך אינו יכול לגרש חושך; רק אור יכול לעשות זאת.", correct:"מרטין לותר קינג", other:"ליאם", source:"הספר Strength to Love, ‏1963"},
+{q:"מלפון חמוץ זה הדבר הכי טוב שיצא מהאנושות", correct:"ליאם", other:"גורדון רמזי", source:"משפט מקורי של ליאם"},
+{q:"להיות או לא להיות — זאת השאלה.", correct:"ויליאם שייקספיר", other:"ליאם", source:"המלט, מערכה 3, תמונה 1"},
+{q:"שתוק ידבע,מי אתה נודר הג'וני איתי", correct:"ליאם", other:"קניה וסט", source:"משפט מקורי של ליאם"},
+{q:"הישארו רעבים, הישארו טיפשים.", correct:"סטיב ג'ובס", other:"ליאם", source:"נאום הסיום באוניברסיטת סטנפורד, 2005"},
+{q:"זה בגלל השרפה, מה אני דרקון?", correct:"ליאם", other:"ראיין ריינולדס", source:"משפט מקורי של ליאם"},
+{q:"זמן שאבד לעולם לא יימצא שוב.", correct:"בנג'מין פרנקלין", other:"ליאם", source:"Poor Richard's Almanack"},
+{q:"אני לא יכול לאחר,אני חייב להספיק לאישה שלי", correct:"ליאם", other:"כריסטיאנו רונאלדו", source:"משפט מקורי של ליאם"},
+{q:"לא כל הנודדים אבודים.", correct:"ג'.ר.ר. טולקין", other:"ליאם", source:"שר הטבעות: אחוות הטבעת, 1954"},
+{q:"מכירים אותו,תראו עם מי עדן ישב אתמול", correct:"ליאם", other:"קווין הארט", source:"משפט מקורי של ליאם"},
+{q:"אל תשאל מה ארצך יכולה לעשות למענך; שאל מה אתה יכול לעשות למען ארצך.", correct:"ג'ון פ. קנדי", other:"ליאם", source:"נאום ההשבעה לנשיאות, 1961"},
+{q:"תגיד לי חתולי אתה רוצה אני יעשה ממך פשטידה הודית", correct:"ליאם", other:"ג'ים קארי", source:"משפט מקורי של ליאם"},
+{q:"אני יכול לעמוד בפני הכול, חוץ מפיתוי.", correct:"אוסקר ויילד", other:"ליאם", source:"המחזה Lady Windermere's Fan, ‏1892"},
+{q:"קושר לך תבצים לסוס ורוכב אליו בכל אשדוד", correct:"ליאם", other:"ג'ייסון מומואה", source:"משפט מקורי של ליאם"},
+{q:"צעד קטן לאדם, קפיצה ענקית לאנושות.", correct:"ניל ארמסטרונג", other:"ליאם", source:"נחיתת אפולו 11 על הירח, 1969"},
+{q:"חבל אני יתן לך לשלוק לי אותו", correct:"ליאם", other:"אמינם", source:"משפט מקורי של ליאם"},
+{q:"אני אוהב שהם מחכות לזה,וככה עשיתי לאישה שלי", correct:"ליאם", other:"ג'סטין ביבר", source:"משפט מקורי של ליאם"},
+{q:"בעיות שלכם שאתם לא עונים לי ליפני שיש לי כוח להסביר לכם", correct:"ליאם", other:"אילון מאסק", source:"משפט מקורי של ליאם"},
+{q:"סליחה אחי זה החייל ההודי שאבא הזמין לי אמר שהוא היה זול כי הוא בא מהגבול של אוקראינה רוסיה אלה איזה חצי שקל משילוח עלה שתיים", correct:"ליאם", other:"מיסטר ביסט", source:"משפט מקורי של ליאם"},
+{q:"אבל אני ניראה כמו ערס לא ספורט אין לי בגדים", correct:"ליאם", other:"דייוויד בקהאם", source:"משפט מקורי של ליאם"},
+{q:"עם נהם מעיפים את ארגנטינה ידבע וואו הם יכולים להפתיעה אחושרמוטה", correct:"ליאם", other:"גארי לינקר", source:"משפט מקורי של ליאם"},
+{q:"אתה יכול לימצוץ לי את הכיפה", correct:"ליאם", other:"אמינם", source:"משפט מקורי של ליאם"},
+{q:"תעשו מימני פנייתה", correct:"ליאם", other:"גורדון רמזי", source:"משפט מקורי של ליאם"}
+];
+let order=[], index=0, points=0, locked=false;
+function shuffle(arr){return arr.sort(()=>Math.random()-.5)}
+function restart(){order=shuffle([...questions]);index=0;points=0;document.getElementById("result").style.display="none";document.querySelector(".prompt").style.display="block";document.getElementById("quote").style.display="flex";document.querySelector(".choices").style.display="grid";document.getElementById("feedback").style.display="none";document.getElementById("next").style.display="none";document.getElementById("count").style.display="";document.getElementById("score").style.display="";document.querySelector(".bar").style.display="block";show()}
+function show(){locked=false;let q=order[index];document.getElementById("count").textContent=`שאלה ${index+1} מתוך ${order.length}`;document.getElementById("score").textContent=`ניקוד: ${points}`;document.getElementById("fill").style.width=(index/order.length*100)+"%";document.getElementById("quote").textContent="״"+q.q+"״";let opts=shuffle([{name:"ליאם",correct:q.correct==="ליאם"},{name:q.correct==="ליאם"?q.other:q.correct,correct:q.correct!=="ליאם"}]);document.getElementById("a").textContent=opts[0].name;document.getElementById("b").textContent=opts[1].name;document.getElementById("a").dataset.correct=opts[0].correct;document.getElementById("b").dataset.correct=opts[1].correct;document.getElementById("a").disabled=false;document.getElementById("b").disabled=false;document.getElementById("feedback").style.display="none";document.getElementById("next").style.display="none"}
+function answer(n){if(locked)return;locked=true;let btn=document.getElementById(n===0?"a":"b");let right=btn.dataset.correct==="true";if(right)points++;document.getElementById("score").textContent=`ניקוד: ${points}`;document.getElementById("a").disabled=true;document.getElementById("b").disabled=true;let q=order[index];let fb=document.getElementById("feedback");fb.style.display="block";fb.innerHTML=`<strong>${right?"בול! 🔥":"לא הפעם 😅"}</strong>התשובה הנכונה: <b>${q.correct}</b><br><span style="font-size:13px;color:#d2cde8">${q.source}</span>`;document.getElementById("next").style.display="block";document.getElementById("next").textContent=index===order.length-1?"לתוצאה הסופית ←":"לשאלה הבאה ←"}
+function nextQuestion(){index++;if(index<order.length)show();else finish()}
+function finish(){document.querySelector(".prompt").style.display="none";document.getElementById("quote").style.display="none";document.querySelector(".choices").style.display="none";document.getElementById("feedback").style.display="none";document.getElementById("next").style.display="none";document.getElementById("count").style.display="none";document.getElementById("score").style.display="none";document.querySelector(".bar").style.display="none";document.getElementById("result").style.display="block";document.getElementById("finalScore").textContent=points+" / 30";document.getElementById("message").textContent=points>=27?"אתה מכיר את ליאם יותר טוב מכולם. מפחיד. 🏆":points>=22?"יפה מאוד! קשה לעבוד עליך 😎":points>=15?"לא רע, אבל ליאם הצליח לבלבל אותך. 😂":"אחי, אתה בטוח שאתה מכיר את ליאם? 💀"}
+restart();
+</script>
+</body></html>
